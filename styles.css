@@ -11,6 +11,7 @@
   --faint: rgba(246, 243, 236, .38);
   --line: rgba(246, 243, 236, .28);
   --bg: radial-gradient(115% 85% at 50% 38%, #a3a3a3 0%, #767676 46%, #3a3a3a 100%);
+  --topbar-bg: #6f6f6f;           /* solid, so scrolled text can't show through */
   --serif: Georgia, "Times New Roman", Times, serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -22,6 +23,7 @@ html.black-mode {
   --faint: rgba(255, 255, 255, .35);
   --line: rgba(255, 255, 255, .25);
   --bg: #000000;
+  --topbar-bg: #000000;
 }
 
 /* ---------- Base ---------- */
@@ -155,7 +157,7 @@ button:focus-visible .roll-inner { transform: translateY(-1.25em); }
   justify-content: space-between;
   gap: 16px;
   padding: 14px 20px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, .30), rgba(0, 0, 0, 0));
+  background: var(--topbar-bg);
   border-bottom: 1px solid var(--line);
 }
 
@@ -586,6 +588,9 @@ html.black-mode .work-row a:hover { background: rgba(255, 255, 255, .05); }
   justify-content: center;
   padding: 20px;
 }
+/* The hidden attribute must win over display:flex above,
+   or the pop-up shows on load and Close can never hide it. */
+.egg-overlay[hidden] { display: none; }
 .egg-window {
   width: min(430px, 92vw);
   background: #111111;
