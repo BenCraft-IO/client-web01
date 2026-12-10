@@ -203,4 +203,120 @@
     if (event.key === "Escape" && !eggOverlay.hidden) hideEgg();
   });
 
+  /* ---------- 9. Touch animation (original) ---------- */
+  /* A warm glow that blooms over the hovered project row, a soft
+     spotlight and fading embers that follow the pointer, and a small
+     CLICK / OPEN label that rides beside it. Pointer effects run only
+     for a fine pointer (mouse/trackpad) and never with reduced motion;
+     on touch screens the row glow flashes briefly on tap instead. */
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var rowGlow = document.getElementById("rowGlow");
+  var cursorGlow = document.getElementById("cursorGlow");
+  var cursorLabel = document.getElementById("cursorLabel");
+  var workList = document.querySelector(".work-list");
+  var currentRow = null;
+
+  function placeRowGlow(row) {
+    currentRow = row;
+    var rect = row.getBoundingClientRect();
+    rowGlow.style.left = (rect.left - 14) + "px";
+    rowGlow.style.top = (rect.top - rect.height * 0.25) + "px";
+    rowGlow.style.width = (rect.width + 28) + "px";
+    rowGlow.style.height = (rect.height * 1.5) + "px";
+    rowGlow.classList.add("on");
+  }
+  function hideRowGlow() {
+    currentRow = null;
+    rowGlow.classList.remove("on");
+  }
+
+  if (workList) {
+    workList.addEventListener("pointerover", function (event) {
+      var link = event.target.closest(".work-row a");
+      if (link) placeRowGlow(link);
+    });
+    workList.addEventListener("pointerleave", hideRowGlow);
+    /* Touch: a brief glow on the tapped row. */
+    workList.addEventListener("touchstart", function (event) {
+      var link = event.target.closest(".work-row a");
+      if (!link) return;
+      placeRowGlow(link);
+      setTimeout(hideRowGlow, 500);
+    }, { passive: true });
+  }
+
+  /* Keep the glow glued to its row while the page scrolls. */
+  var scrollTick = false;
+  window.addEventListener("scroll", function () {
+    if (!currentRow || scrollTick) return;
+    scrollTick = true;
+    requestAnimationFrame(function () {
+      scrollTick = false;
+      if (currentRow) placeRowGlow(currentRow);
+    });
+  }, { passive: true });
+
+  if (finePointer && !reducedMotion) {
+    var gx = -100, gy = -100, tx = -100, ty = -100;
+    var glowRunning = false;
+    var lastTrail = 0;
+
+    function moveGlow() {
+      gx += (tx - gx) * 0.16;
+      gy += (ty - gy) * 0.16;
+      cursorGlow.style.left = gx + "px";
+      cursorGlow.style.top = gy + "px";
+      if (glowRunning) requestAnimationFrame(moveGlow);
+    }
+
+    document.addEventListener("pointermove", function (event) {
+      tx = event.clientX;
+      ty = event.clientY;
+      if (!glowRunning) {
+        glowRunning = true;
+        gx = tx;
+        gy = ty;
+        cursorGlow.classList.add("on");
+        requestAnimationFrame(moveGlow);
+      }
+
+      /* Fading ember, throttled so it stays light. */
+      var now = Date.now();
+      if (now - lastTrail > 45) {
+        lastTrail = now;
+        var dot = document.createElement("span");
+        dot.className = "trail-dot";
+        dot.style.left = tx + "px";
+        dot.style.top = ty + "px";
+        document.body.appendChild(dot);
+        setTimeout(function () { dot.remove(); }, 650);
+      }
+
+      /* Label rides beside the pointer over clickable things. */
+      var rowLink = event.target.closest ? event.target.closest(".work-row a") : null;
+      var anyLink = event.target.closest ? event.target.closest("a, button") : null;
+      if (rowLink) {
+        cursorLabel.textContent = "OPEN";
+        cursorLabel.style.left = (tx + 22) + "px";
+        cursorLabel.style.top = (ty + 22) + "px";
+        cursorLabel.classList.add("on");
+      } else if (anyLink) {
+        cursorLabel.textContent = "CLICK";
+        cursorLabel.style.left = (tx + 22) + "px";
+        cursorLabel.style.top = (ty + 22) + "px";
+        cursorLabel.classList.add("on");
+      } else {
+        cursorLabel.classList.remove("on");
+      }
+    }, { passive: true });
+
+    /* Pointer left the window: park the glow and label. */
+    document.documentElement.addEventListener("mouseleave", function () {
+      glowRunning = false;
+      cursorGlow.classList.remove("on");
+      cursorLabel.classList.remove("on");
+    });
+  }
+
 })();

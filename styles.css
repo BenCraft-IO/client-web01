@@ -651,3 +651,98 @@ html.black-mode .work-row a:hover { background: rgba(255, 255, 255, .05); }
   .section { padding: 16vh 6vw; }
   .work-row a { padding: 24px 2px; }
 }
+
+/* ---------- Touch animation (original) ---------- */
+/* A warm, smoky glow that blooms over the hovered project row and
+   slides from row to row. It sits behind the list so the text stays
+   readable on top. Position and size are set by script.js. */
+.work-list { position: relative; z-index: 2; }
+.row-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity .35s ease, top .45s cubic-bezier(.22, 1, .36, 1),
+    left .45s cubic-bezier(.22, 1, .36, 1),
+    width .45s cubic-bezier(.22, 1, .36, 1),
+    height .45s cubic-bezier(.22, 1, .36, 1);
+  background:
+    radial-gradient(ellipse 55% 50% at 50% 50%, rgba(18, 18, 18, .55), rgba(18, 18, 18, 0) 70%),
+    radial-gradient(ellipse 75% 68% at 50% 50%, rgba(255, 170, 60, .22), rgba(255, 170, 60, 0) 62%),
+    radial-gradient(ellipse 92% 85% at 50% 50%, rgba(90, 140, 255, .13), rgba(90, 140, 255, 0) 66%);
+}
+.row-glow.on { opacity: 1; }
+
+/* Soft spotlight that follows the pointer (fine pointers only). */
+.cursor-glow {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 340px;
+  height: 340px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .4s ease;
+  background: radial-gradient(circle, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 65%);
+}
+.cursor-glow.on { opacity: 1; }
+
+/* Small CLICK / OPEN label that rides next to the pointer. */
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: #1c1c1c;
+  padding: 4px 8px;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .2s ease;
+  white-space: nowrap;
+}
+.cursor-label.on { opacity: 1; }
+
+/* Fading ember dots left behind the pointer. */
+.trail-dot {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: 50%;
+  background: rgba(255, 170, 60, .85);
+  transform: translate(-50%, -50%);
+  animation: trailFade .6s ease-out forwards;
+}
+@keyframes trailFade {
+  from { opacity: .9; transform: translate(-50%, -50%) scale(1); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(.25); }
+}
+
+/* Press feedback on touch. */
+.work-row a:active { transform: scale(.995); }
+
+/* Touch screens have no hover cursor: hide the pointer effects. */
+@media (hover: none), (pointer: coarse) {
+  .cursor-glow, .cursor-label, .trail-dot { display: none; }
+}
+
+/* Respect reduced motion: no pointer effects at all. */
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow, .cursor-label, .row-glow, .trail-dot { display: none; }
+}
